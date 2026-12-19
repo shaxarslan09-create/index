@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAT & Milliy Sertifikat Platformasi</title>
+    <link rel="stylesheet" href="index.css">
+    <script src="https://www.desmos.com/api/v1.9/calculator.js?apiKey=f5cf61c90167425491a07b9e2a532c74"></script>
+</head>
+<body>
+
+<!-- Tepada o'ng tomonda turadigan tugma -->
+<button id="desmosToggleBtn" type="button" class="desmos-btn">Desmos</button>
+
+<!-- Bosilganda chiqib keladigan suzuvchi oyna -->
+<div id="desmosModal" class="desmos-modal hidden">
+    <div class="desmos-header">
+        <span>Desmos Graphing Calculator</span>
+        <button id="closeDesmosBtn" type="button">✕</button>
+    </div>
+    <div id="desmosCalculator" class="desmos-body"></div>
+</div>
+
+<div class="container">
+    <header>
+        <div class="header-top">
+            <div>
+                <h1 id="main-title">O‘quv va Test Platformasi</h1>
+                <p id="main-subtitle">Yo‘nalishni tanlang: SAT (English / Math) yoki Milliy sertifikat (Matematika)</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="resetProgress()" title="Saqlangan natijalarni tozalash">
+                ↺ Progressni tiklash
+            </button>
+        </div>
+        <div id="breadcrumb" class="breadcrumb"></div>
+    </header>
+
+    <!-- 0. ASOSIY YO'NALISH TANLASH -->
+    <div id="track-view" class="view active">
+        <div class="tracks-grid">
+            <div class="track-card" onclick="openSatMenu()">
+                <div class="track-icon">🎓</div>
+                <h2>SAT</h2>
+                <p>Xalqaro imtihon tayyorgarligi. Ichida <strong>SAT: English</strong> va <strong>SAT: Math</strong> bo‘limlari mavjud.</p>
+                <span class="badge badge-open">2 ta ichki bo‘lim →</span>
+            </div>
+
+            <div class="track-card" onclick="openCertMenu()">
+                <div class="track-icon">📐</div>
+                <h2>Milliy Sertifikat (Matematika)</h2>
+                <p>7 ta asosiy mavzu bo‘yicha testlar hamda 10 ta imtihon darajasidagi murakkab variantlar.</p>
+                <span class="badge badge-pass" id="cert-math-summary">Mavzular & 10 ta Variant →</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 0.5 SAT ICHKI BO'LIMLARI -->
+    <div id="sat-menu-view" class="view">
+        <div class="view-header">
+            <div>
+                <h2>SAT Yo‘nalishi</h2>
+                <p class="muted-text">Qaysi qism bilan shug‘ullanmoqchisiz?</p>
+            </div>
+            <button class="btn btn-secondary" onclick="showTrackView()">← Yo‘nalishlarga qaytish</button>
+        </div>
+
+        <div class="tracks-grid">
+            <div class="track-card" onclick="openSubject('sat_english')">
+                <div class="track-icon">📚</div>
+                <h3>SAT: English</h3>
+                <p>400 ta SAT so‘zi (16 ta Set, har birida 25 ta so‘z). Takrorlash va interaktiv test.</p>
+                <span class="badge badge-open" id="sat-en-summary">16 ta Set mavjud</span>
+            </div>
+
+            <div class="track-card" onclick="openSubject('sat_math')">
+                <div class="track-icon">🧮</div>
+                <h3>SAT: Math</h3>
+                <p>Algebra, funksiyalar, geometriya va muammoli masalalar bo‘limi.</p>
+                <span class="badge badge-warning" id="sat-math-summary">Ochiq</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 0.6 MILLIY SERTIFIKAT ICHKI BO'LIMLARI -->
+    <div id="cert-menu-view" class="view">
+        <div class="view-header">
+            <div>
+                <h2>Milliy Sertifikat — Matematika</h2>
+                <p class="muted-text">Tayyorgarlik turini tanlang</p>
+            </div>
+            <button class="btn btn-secondary" onclick="showTrackView()">← Yo‘nalishlarga qaytish</button>
+        </div>
+
+        <div class="tracks-grid">
+            <div class="track-card" onclick="openSubject('cert_topics')">
+                <div class="track-icon">🗂️</div>
+                <h3>1. Mavzuga doir misollar</h3>
+                <p>7 ta asosiy bo‘lim. Istalgan mavzuni tanlab, o‘sha mavzuga oid misollarni ishlang va xatolaringizni tahlil qiling.</p>
+                <span class="badge badge-open" id="cert-topics-summary">7 ta mavzu ochiq</span>
+            </div>
+
+            <div class="track-card" onclick="openSubject('cert_mocks')">
+                <div class="track-icon">🏆</div>
+                <h3>2. Imtihon variantlari (Mock)</h3>
+                <p>Haqiqiy Milliy sertifikat darajasidagi 10 ta murakkab variant. Yakunda A+, A, B+, B, C+, C baho va mavzu tavsiyasi.</p>
+                <span class="badge badge-pass" id="cert-mocks-summary">10 ta variant</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. BO'LIMLAR / MAVZULAR / VARIANTLAR RO'YXATI -->
+    <div id="home-view" class="view">
+        <div class="view-header">
+            <div>
+                <h2 id="subject-title">Bo‘limlar</h2>
+                <p class="muted-text" id="subject-desc">Bo‘limni tanlang</p>
+            </div>
+            <button class="btn btn-secondary" id="back-from-sets-btn" onclick="showTrackView()">← Orqaga</button>
+        </div>
+        <div class="sets-grid" id="sets-container"></div>
+    </div>
+
+    <!-- 2. TAKRORLASH / MAVZU REJASI BO'LIMI -->
+    <div id="study-view" class="view">
+        <div class="study-header">
+            <div>
+                <h2 id="study-title">Bo‘lim — Ma’lumot</h2>
+                <p class="muted-text" id="study-subtitle">Test boshlanishidan oldin ko‘zdan kechiring</p>
+            </div>
+            <div class="action-row-left">
+                <button class="btn btn-secondary" onclick="showSubjectHome()">← Orqaga</button>
+                <button class="btn btn-primary" onclick="startQuiz()">Testni boshlash →</button>
+            </div>
+        </div>
+
+        <div id="study-content"></div>
+
+        <div class="study-footer">
+            <button class="btn btn-primary" onclick="startQuiz()">Tayyorman, testni boshlash →</button>
+        </div>
+    </div>
+
+    
+    <!-- 3. TEST JARAYONI (Bluebook & Oddiy rejim) -->
+    <div id="quiz-view" class="view">
+        <div class="quiz-top">
+            <button class="btn btn-secondary btn-sm" onclick="showSubjectHome()">✕ Chiqish</button>
+            <span id="quiz-module-badge" class="badge badge-open" style="display:none;">Module 1</span>
+            <span id="quiz-progress-text" class="bold-text">Savol: 1 / 22</span>
+            <span id="quiz-timer" class="timer-badge">⏱ 35:00</span>
+            <span id="quiz-score-live" class="score-live">To‘g‘ri: 0</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+        <div class="question-box">
+            <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:8px;">
+                <span id="question-topic-pill" class="topic-pill" style="display:none;"></span>
+                <button type="button" id="mark-review-btn" class="btn btn-ghost btn-sm" style="display:none;" onclick="toggleMarkReview()">
+                    🚩 Mark for Review
+                </button>
+            </div>
+            <p class="muted-text" id="question-prompt">Savol:</p>
+            <div class="question-word" id="question-word">Word</div>
+        </div>
+
+        <div class="options-grid" id="options-container"></div>
+
+        <!-- Bluebook navigatsiya paneli (faqat SAT Math da ko'rinadi) -->
+        <div id="bluebook-controls" style="display:none; margin-top:24px; padding-top:16px; border-top:1px solid var(--border);">
+            <div id="question-nav-dots" class="nav-dots"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px;">
+                <button type="button" class="btn btn-secondary" id="prev-q-btn" onclick="prevBluebookQuestion()">← Oldingi</button>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn btn-primary" id="next-q-btn" onclick="nextBluebookQuestion()">Keyingi →</button>
+                    <button type="button" class="btn btn-primary" id="submit-module-btn" style="background:#059669;" onclick="submitCurrentModule()">
+                        Modulni yakunlash →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 4. NATIJA VA XATOLAR TAHLILI OYNASI -->
+    <div id="result-view" class="view">
+        <div class="result-box">
+            <div class="score-circle" id="score-circle">
+                <span class="score-num" id="final-score">0</span>
+                <span class="score-total" id="final-total">25 tadan</span>
+            </div>
+            <div id="cert-grade-badge" class="cert-badge" style="display:none;">A+</div>
+            <div class="grade-text" id="grade-label">Natija</div>
+            <p class="muted-text" id="result-time-text" style="margin-bottom: 8px;"></p>
+            <div class="unlock-msg" id="unlock-message"></div>
+
+            <!-- Aqlli tavsiya bloki -->
+            <div id="recommendation-box" class="rec-box" style="display:none;"></div>
+
+            <div class="action-row">
+                <button class="btn btn-secondary" onclick="showSubjectHome()">Bo‘limlarga qaytish</button>
+                <button class="btn btn-outline" id="review-mistakes-btn" onclick="toggleMistakesReview()" style="display:none;">
+                    ❌ Xato savollarni ko‘rish
+                </button>
+                <button class="btn btn-primary" onclick="startQuiz()">Qayta topshirish</button>
+            </div>
+
+            <!-- Xato qilingan savollar ro'yxati -->
+            <div id="mistakes-container" class="mistakes-wrapper" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<script src="cert-math-data.js"></script>
+<script src="sat-math-test.js"></script>
+<script src="sat-adaptive-bank.js"></script>
+<script src="index.js"></script>
+</body>
+</html>
